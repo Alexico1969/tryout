@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Architecture: High Level vs Low Level</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #050508;
+            --bg-panel: #0a0a12;
+            --neon-cyan: #00f3ff;
+            --neon-purple: #bc13fe;
+            --text-main: #e0e0e0;
+            --text-muted: #8a8ab5;
+            --code-bg: #000000;
+            --border-color: #1f1f3a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Rajdhani', sans-serif;
+            line-height: 1.6;
+            background-image: 
+                linear-gradient(rgba(5, 5, 8, 0.95), rgba(5, 5, 8, 0.95)),
+                url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%231f1f3a' fill-opacity='0.2'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Typography */
+        h1, h2, h3 {
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        header {
+            text-align: center;
+            padding: 60px 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            background: linear-gradient(90deg, var(--neon-cyan), #fff, var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+        }
+
+        header p {
+            font-size: 1.2rem;
+            color: var(--neon-cyan);
+            margin-top: 10px;
+        }
+
+        /* Layout & Cards */
+        .section-title {
+            border-left: 4px solid var(--neon-purple);
+            padding-left: 15px;
+            margin-bottom: 20px;
+            color: #fff;
+            font-size: 1.8rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 60px;
+        }
+
+        .card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--neon-cyan);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px 20px;
+            border-bottom: 1px solid var(--border-color);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: var(--neon-cyan);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Code Styling */
+        pre {
+            background: var(--code-bg);
+            padding: 20px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: #d4d4d4;
+            margin: 0;
+        }
+
+        /* Syntax Highlighting Simulation */
+        .c-keyword { color: var(--neon-purple); font-weight: bold; }
+        .c-func { color: var(--neon-cyan); }
+        .c-string { color: #a5ff90; }
+        .c-comment { color: #6272a4; font-style: italic; }
+        .c-reg { color: #ff79c6; } /* Registers */
+        .c-num { color: #bd93f9; }
+
+        /* Table Styling */
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 60px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-panel);
+            border-radius: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        th, td {
+            padding: 15px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: rgba(0, 243, 255, 0.1);
+            color: var(--neon-cyan);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        td {
+            font-size: 1.1rem;
+        }
+
+        /* Special Identifiers in tables */
+        .code-snip {
+            font-family: 'JetBrains Mono', monospace;
+            background: rgba(0,0,0,0.3);
+            padding: 2px 6px;
+            border-radius: 3px;
+            color: #fff;
+            font-size: 0.9rem;
+            border: 1px solid #333;
+        }
+
+        /* Diagram Placeholder */
+        .diagram-box {
+            border: 1px dashed var(--text-muted);
+            background: rgba(0,0,0,0.2);
+            padding: 40px;
+            text-align: center;
+            margin: 30px 0;
+            border-radius: 8px;
+            color: var(--text-muted);
+            font-family: 'Orbitron', sans-serif;
+            position: relative;
+        }
+        
+        .diagram-box::before {
+            content: 'VISUAL DATA';
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: var(--neon-purple);
+            letter-spacing: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            header h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Code Architecture</h1>
+            <p>Python [Interpreter] <span style="color: #555">vs</span> x86-64 Assembly [Machine]</p>
+        </header>
+
+        <!-- CODE COMPARISON SECTION -->
+        <h2 class="section-title">01. Source Code Comparison</h2>
+        <div class="grid-2">
+            <!-- Python Card -->
+            <div class="card">
+                <div class="card-header">
+                    <span>PYTHON 3.10</span>
+                    <span style="color: var(--neon-purple)">HIGH LEVEL</span>
+                </div>
+<pre>
+<span class="c-keyword">def</span> <span class="c-func">add_two_numbers</span>():
+    <span class="c-comment"># 1. Ask and Convert</span>
+    num1 = <span class="c-func">int</span>(<span class="c-func">input</span>(<span class="c-string">"Enter 1st number: "</span>))
+    num2 = <span class="c-func">int</span>(<span class="c-func">input</span>(<span class="c-string">"Enter 2nd number: "</span>))
+    
+    <span class="c-comment"># 2. Logic</span>
+    total = num1 + num2
+    
+    <span class="c-comment"># 3. Output</span>
+    <span class="c-func">print</span>(<span class="c-string">f"The sum is: {total}"</span>)
+
+<span class="c-keyword">if</span> __name__ == <span class="c-string">"__main__"</span>:
+    add_two_numbers()
+</pre>
+            </div>
+
+            <!-- Assembly Card -->
+            <div class="card">
+                <div class="card-header">
+                    <span>NASM x86-64</span>
+                    <span style="color: var(--neon-cyan)">LOW LEVEL</span>
+                </div>
+<pre>
+<span class="c-keyword">section</span> .data
+    prompt1 <span class="c-keyword">db</span> <span class="c-string">"Enter 1st number: "</span>, 0
+    scan_fmt <span class="c-keyword">db</span> <span class="c-string">"%d"</span>, 0
+
+<span class="c-keyword">section</span> .bss
+    num1 <span class="c-keyword">resd</span> 1
+
+<span class="c-keyword">section</span> .text
+<span class="c-func">main:</span>
+    <span class="c-comment">; Ask & Read</span>
+    <span class="c-keyword">mov</span> <span class="c-reg">rdi</span>, prompt1
+    <span class="c-keyword">call</span> <span class="c-func">printf</span>
+    
+    <span class="c-keyword">mov</span> <span class="c-reg">rdi</span>, scan_fmt
+    <span class="c-keyword">lea</span> <span class="c-reg">rsi</span>, [num1]
+    <span class="c-keyword">call</span> <span class="c-func">scanf</span>
+
+    <span class="c-comment">; Logic (Accumulator Add)</span>
+    <span class="c-keyword">mov</span> <span class="c-reg">eax</span>, [num1]
+    <span class="c-keyword">add</span> <span class="c-reg">eax</span>, [num2]
+
+    <span class="c-comment">; Print Result (omitted for brevity)</span>
+    <span class="c-keyword">ret</span>
+</pre>
+            </div>
+        </div>
+
+        <!-- DIAGRAM 1 -->
+        <div class="diagram-box">
+            [Image of CPU architecture registers vs memory]
+        </div>
+
+        <!-- TABLE 1: OPERATIONS -->
+        <h2 class="section-title">02. Logic Breakdown: Input & Addition</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th width="40%">Python (Abstraction)</th>
+                        <th width="60%">Assembly (Register Operations)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="code-snip">num1 = int(input(...))</div>
+                            <br><small>Prints prompt, waits for input, converts string to integer, allocates memory.</small>
+                        </td>
+                        <td>
+                            <div class="code-snip">mov rdi, prompt1</div> <span class="c-comment">// Prep Argument 1</span><br>
+                            <div class="code-snip">call printf</div> <span class="c-comment">// Print</span><br>
+                            <div class="code-snip">lea rsi, [num1]</div> <span class="c-comment">// Load Memory Address</span><br>
+                            <div class="code-snip">call scanf</div> <span class="c-comment">// Read into address</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="code-snip">total = num1 + num2</div>
+                            <br><small>Fetches values, adds them, creates new variable for result.</small>
+                        </td>
+                        <td>
+                            <div class="code-snip">mov eax, [num1]</div> <span class="c-comment">// Fetch Memory -> CPU</span><br>
+                            <div class="code-snip">add eax, [num2]</div> <span class="c-comment">// Math inside CPU</span><br>
+                            <small>Result is now trapped in EAX register</small>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="code-snip">print(f"{total}")</div>
+                            <br><small>Formats string and sends to standard out.</small>
+                        </td>
+                        <td>
+                            <div class="code-snip">mov rdi, msg_fmt</div> <span class="c-comment">// Load Template</span><br>
+                            <div class="code-snip">mov esi, eax</div> <span class="c-comment">// Move result to Arg 2</span><br>
+                            <div class="code-snip">call printf</div> <span class="c-comment">// Print</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- DIAGRAM 2 -->
+        <div class="diagram-box">
+            [Image of flowchart for if else statement]
+        </div>
+
+        <!-- TABLE 2: CONTROL FLOW -->
+        <h2 class="section-title">03. Control Flow: Indents vs Jumps</h2>
+        <p style="margin-bottom: 20px; color: var(--text-muted);">Assembly has no "If" blocks. It uses a Compare (CMP) instruction followed by a Conditional Jump (JG, JE, JNE).</p>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th width="40%">Python (Visual Structure)</th>
+                        <th width="60%">Assembly (Branching & Labels)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div class="code-snip">if num1 > num2:</div>
+                            <br><small>Checks condition. If true, enters indented block.</small>
+                        </td>
+                        <td>
+                            <div class="code-snip">cmp eax, [num2]</div> <span class="c-comment">// Compare numbers</span><br>
+                            <div class="code-snip">jg label_is_bigger</div> <span class="c-comment">// Jump if Greater</span><br>
+                            <small>If false, cpu just continues to next line.</small>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class="code-snip">else:</div><br>
+                            &nbsp;&nbsp;<div class="code-snip">print("Num2 is bigger")</div>
+                            <br><small>Only runs if check failed.</small>
+                        </td>
+                        <td>
+                            <span class="c-comment">; "Else" logic happens naturally here</span><br>
+                            <div class="code-snip">mov rdi, msg_else</div><br>
+                            <div class="code-snip">call printf</div><br>
+                            <div class="code-snip" style="color: var(--neon-purple)">jmp label_finish</div> <span class="c-comment">// FORCE EXIT</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            &nbsp;&nbsp;<div class="code-snip">print("Num1 is bigger")</div>
+                            <br><small>The "True" block.</small>
+                        </td>
+                        <td>
+                            <span class="c-func">label_is_bigger:</span> <span class="c-comment">// Landing spot</span><br>
+                            <div class="code-snip">mov rdi, msg_if</div><br>
+                            <div class="code-snip">call printf</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+</body>
+</html>
